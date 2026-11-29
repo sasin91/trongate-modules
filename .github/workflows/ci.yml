@@ -26,12 +26,13 @@ jobs:
       - name: log and cli
         run: php bin/run-tests.php -q --show-diff log cli
 
-      # error_pages extends Trongate's base class, so it runs inside a fresh app.
-      - name: error_pages
+      # error_pages and OpenAPI extend Trongate's base class, so they run inside a fresh app.
+      - name: error_pages and OpenAPI
         run: |
           git clone --depth 1 https://github.com/trongate/trongate-framework.git "$RUNNER_TEMP/app"
           cp -r error_pages "$RUNNER_TEMP/app/modules/"
-          php bin/run-tests.php -q --show-diff "$RUNNER_TEMP/app/modules/error_pages"
+          cp -r OpenAPI "$RUNNER_TEMP/app/modules/api"
+          php bin/run-tests.php -q --show-diff "$RUNNER_TEMP/app/modules/error_pages" "$RUNNER_TEMP/app/modules/api"
 
   split:
     name: Split modules onto their branches
@@ -47,7 +48,7 @@ jobs:
 
       - name: Push each module to its branch
         run: |
-          for module in log cli error_pages; do
+          for module in log cli error_pages OpenAPI; do
             git subtree split --prefix="$module" -b "split/$module"
             git push origin "split/$module:refs/heads/$module"
           done

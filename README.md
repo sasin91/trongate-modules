@@ -9,6 +9,7 @@ wiring) and its own tests:
 | [`log`](log) | A log after Monolog, with writers for STDOUT and `error_log()` |
 | [`cli`](cli) | `Env` and `Process` (after Symfony's) for command-line scripts |
 | [`error_pages`](error_pages) | 404/500/503 pages, and JSON errors for `fetch()` calls |
+| [`OpenAPI`](OpenAPI) | `#[OpenAPI]` routing, guard, schemas, JSON deserialization, and Swagger UI |
 
 A module uses nothing from an app. Differences between apps go through
 config, never through edits inside the folder.
@@ -18,7 +19,7 @@ config, never through edits inside the folder.
 Trongate loads modules from `modules/`, and Composer can't install there
 without a plugin, so apps vendor each module with `git subtree`. On every push
 to `main`, CI splits each folder onto a branch of the same name (`log`,
-`cli`, `error_pages`) holding just that module.
+`cli`, `error_pages`, `OpenAPI`) holding just that module.
 
 Add one:
 
@@ -46,7 +47,8 @@ php-src's `run-tests.php`:
 php bin/run-tests.php -q log cli
 ```
 
-The `cli` tests that run `sh` skip on Windows. `error_pages` extends
-Trongate's base class, so its tests run from inside an app:
-`php bin/run-tests.php -q modules/error_pages`. CI copies it into a fresh
+The `cli` tests that run `sh` skip on Windows. `error_pages` and `OpenAPI`
+extend Trongate's base class, so their tests run from inside an app:
+`php bin/run-tests.php -q modules/error_pages` and
+`php bin/run-tests.php -q modules/api`. CI copies them into a fresh
 trongate-framework checkout and runs them there.
